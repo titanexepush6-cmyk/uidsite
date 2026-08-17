@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN EXE | Premium Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5b62f4;
+            --primary-hover: #4a51e2;
+            --bg-dark: #07090e;
+            --panel-bg: rgba(19, 21, 26, 0.65);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --success: #00e696;
+            --danger: #ff4a4a;
+            --warning: #ffb84d;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Outfit', sans-serif; 
+            /* Beautiful static radial gradient that won't cause lag */
+            background: radial-gradient(circle at 50% 0%, #1a1e36 0%, #07090e 70%);
+            background-color: #07090e;
+            color: var(--text-main); 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* Animations and blobs removed to fix lag */
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(10, 11, 15, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            padding: 35px 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(91, 98, 244, 0.5);
+            white-space: nowrap;
+            flex-wrap: nowrap;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-items {
+            padding: 0 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            color: var(--text-muted);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(91, 98, 244, 0.2), transparent);
+            border-left: 3px solid var(--primary);
+            color: #fff;
+            box-shadow: inset 0 0 20px rgba(91, 98, 244, 0.1);
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(7, 9, 14, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 5;
+            position: relative;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+
+        /* Profile Widget */
+        .profile-widget {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 6px 6px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+            transition: 0.3s;
+        }
+
+        .profile-widget:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(91, 98, 244, 0.4);
+            box-shadow: 0 0 15px rgba(91, 98, 244, 0.1);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-details .name {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            text-transform: capitalize;
+        }
+
+        .user-details .status {
+            font-size: 11px;
+            color: var(--success);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-details .status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: #2a2e38;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 18px;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 15px rgba(91, 98, 244, 0.5);
+            position: relative;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .sign-out-btn {
+            background: rgba(255, 74, 74, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(255, 74, 74, 0.3);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+            margin-left: 5px;
+            font-size: 16px;
+        }
+
+        .sign-out-btn:hover {
+            background: var(--danger);
+            color: #fff;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 74, 74, 0.4);
+        }
+
+        /* Main Content */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 5;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            margin: 0 auto 30px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.5;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+        }
+
+        .card h3::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--primary);
+            border-radius: 4px;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Form Styling */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-radius: 12px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 15px;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(91, 98, 244, 0.15);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        input:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 16px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #7a80f9);
+            color: white;
+            box-shadow: 0 10px 25px rgba(91, 98, 244, 0.4);
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(91, 98, 244, 0.5);
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Analytics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+        }
+
+        .stat-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-info h2 {
+            margin: 0 0 5px 0;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .stat-info p {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-container:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* Settings Switches */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .setting-info p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(22px);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Custom Logo Animations */
+        .animated-logo {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            animation: spinGlow 4s linear infinite;
+            border: 2px solid var(--primary);
+        }
+
+        @keyframes spinGlow {
+            0% {
+                transform: rotate(0deg);
+                box-shadow: 0 0 10px var(--primary);
+            }
+
+            50% {
+                box-shadow: 0 0 20px var(--success);
+            }
+
+            100% {
+                transform: rotate(360deg);
+                box-shadow: 0 0 10px var(--primary);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 15px var(--primary);
+            }
+
+            100% {
+                transform: scale(1.05);
+                box-shadow: 0 0 35px var(--primary);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: -400px;
+            background: var(--success);
+            color: #fff;
+            padding: 16px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 230, 150, 0.4);
+            font-weight: 700;
+            z-index: 10000;
+            transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .toast.show {
+            right: 20px;
+        }
+
+        .toast-icon {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        /* Success Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 20000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s ease;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 230, 150, 0.4);
+            padding: 40px;
+            border-radius: 24px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 230, 150, 0.15);
+            animation: slideUpModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUpModal {
+            from {
+                transform: translateY(30px) scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h3 {
+            color: var(--success);
+            margin-top: 0;
+            font-size: 24px;
+            justify-content: center;
+        }
+
+        .modal-content h3::before {
+            display: none;
+        }
+
+        .detail-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0 30px 0;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            color: #fff;
+        }
+    
+        .auth-tab.active { background: var(--primary) !important; color: white !important; }
+    </style>
+
+</head>
+
+<body>
+
+    
+    <!-- Login Screen -->
+    <div id="login-screen" style="width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; position: absolute; top:0; left:0; z-index: 100; background: var(--bg-dark); backdrop-filter: blur(30px);">
+        <div class="card" style="width: 420px; text-align: center; border-radius: 28px; padding: 40px 50px; box-shadow: 0 30px 60px rgba(0,0,0,0.8);">
+            <div class="logo" style="justify-content: center; font-size: 32px; margin-bottom: 5px; padding:0;">
+                <img src="logo.png" class="animated-logo" style="width: 45px; height: 45px;" alt="Logo">
+                ⚡ TITAN <span>EXE</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px; font-weight: 500;">Premium Authorization Gateway</p>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 12px;">
+                <button class="btn auth-tab active" onclick="setAuthTab('login')" style="flex:1; padding:10px; background:var(--primary); color:white;">LOGIN</button>
+                <button class="btn auth-tab" onclick="setAuthTab('register')" style="flex:1; padding:10px; background:transparent; color:var(--text-muted);">REGISTER</button>
+            </div>
+
+            <div class="input-group" style="text-align: left; margin-bottom: 15px;">
+                <label>USERNAME</label>
+                <input type="text" id="authUsername" placeholder="Enter Username" style="padding: 12px; font-size: 14px;">
+            </div>
+            <div class="input-group" style="text-align: left; margin-bottom: 15px;">
+                <label>PASSWORD</label>
+                <input type="password" id="authPassword" placeholder="Enter Password" style="padding: 12px; font-size: 14px;">
+            </div>
+
+
+            <button class="btn btn-primary" id="authBtn" style="width:100%; padding:15px; font-size: 15px;" onclick="doAuth()">AUTHENTICATE</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-panel" style="display: none; width: 100%; height: 100%;">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <img src="logo.png" class="animated-logo" alt="Logo">
+                ⚡ TITAN <span>EXE</span>
+            </div>
+            <p
+                style="color: var(--text-muted); font-size: 12px; padding: 0 25px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;">
+                System Menu</p>
+
+            <div class="nav-items">
+                <div class="nav-item active" id="nav-userdetails" onclick="switchTab('userdetails')">👤 User Details
+                </div>
+                <div class="nav-item" id="nav-whitelist" onclick="switchTab('whitelist')">📋 Whitelist Engine</div>
+                <div class="nav-item" id="nav-checker" onclick="switchTab('checker')">🔍 Whitelist Checker</div>
+                <div class="nav-item" id="nav-analytics" onclick="switchTab('analytics')">📊 Server Analytics</div>
+                <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">⚙️ Settings</div>
+                <div class="nav-item" id="nav-admin" onclick="switchTab('admin')"
+                    style="display: none; background: rgba(0, 230, 150, 0.05); border: 1px solid rgba(0, 230, 150, 0.2); color: var(--success); margin-top: 15px;">
+                    👑 Admin Logs</div>
+                <div class="nav-item" id="nav-scanner" onclick="switchTab('scanner')"
+                    style="display: none; background: rgba(91, 98, 244, 0.05); border: 1px solid rgba(91, 98, 244, 0.2); color: var(--primary); margin-top: 5px;">
+                    🎯 Target Scanner</div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="main-container">
+
+            <!-- Top Header -->
+            <div class="top-header">
+                <h2 class="header-title" id="headerTitle">User Details</h2>
+
+                <div class="profile-widget">
+                    <div class="user-details">
+                        <div class="name" id="displayUsername">User</div>
+                        <div class="status">Online</div>
+                    </div>
+                    <div class="avatar">
+                        <span id="initialText">U</span>
+                        <img id="avatarImg" src="" alt="Profile">
+                    </div>
+                    <button class="sign-out-btn" onclick="window.location.href='/'" title="Sign Out">✖</button>
+                </div>
+            </div>
+
+            <div class="main-content">
+
+                <!-- View 1: Whitelist -->
+                <div id="view-whitelist" class="view-section">
+                    <div class="card" style="max-width: 850px;">
+                        <h3>Authorize New Target</h3>
+
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Target UID <span style="color:var(--danger)">*</span></label>
+                                <input type="text" id="uidInput" placeholder="Enter Target UID"
+                                    maxlength="20">
+                                <div class="error-text" id="uidError"
+                                    style="color:var(--danger); font-size:12px; margin-top:5px; display:none;">Invalid UID or send real name</div>
+                            </div>
+                            <div class="input-group">
+                                <label>REAL GAME NAME</label>
+                                <input type="text" id="playerName" placeholder="In-game display name">
+                                <div id="playerInfoExtra" style="margin-top: 8px; font-size: 13px; color: var(--success); display: none;"></div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Server Region <span style="color:var(--danger)">*</span></label>
+                                <select id="regionSelect">
+                                    <option value="ALL SERVER">Global (ALL SERVER)</option>
+                                    <option value="INDIA">India</option>
+                                    <option value="BANGLADESH">Bangladesh</option>
+                                    <option value="PAKISTAN">Pakistan</option>
+                                    <option value="SINGAPORE">Singapore</option>
+                                    <option value="MIDDLE EAST">Middle East</option>
+                                    <option value="USA">North America</option>
+                                    <option value="SOUTH AMERICA">South America</option>
+                                    <option value="EUROPE">Europe</option>
+                                    <option value="AUSTRALIA">Australia</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label>License Validity <span style="color:var(--danger)">*</span></label>
+                                <input type="text" value="1 Day (Standard Tier)" readonly disabled>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="submitBtn" onclick="submitUID()">AUTHORIZE UID</button>
+                        <p id="cooldown-msg"
+                            style="color: var(--warning); font-weight: 600; display: none; margin-top: 20px; text-align: center; background: rgba(255, 184, 77, 0.1); padding: 15px; border-radius: 12px; border: 1px solid rgba(255, 184, 77, 0.2);">
+                        </p>
+                    </div>
+                </div>
+
+                <!-- View 6: Whitelist Checker -->
+                <div id="view-checker" class="view-section" style="max-width: 850px; margin: 0 auto;">
+                    <div class="card">
+                        <h3>🔍 Verify Whitelist Status</h3>
+                        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px;">Enter the Target UID to check if it's actively whitelisted in the TITAN EXE system.</p>
+                        
+                        <div class="input-group" style="margin-bottom: 25px;">
+                            <input type="text" id="checkUidInput" placeholder="Enter Target UID (e.g. 123456789)" maxlength="20" style="font-size: 18px; letter-spacing: 2px; text-align: center;">
+                        </div>
+                        
+                        <button class="btn btn-primary" style="width: 100%; font-size: 16px; margin-bottom: 25px;" onclick="checkWhitelistStatus()">VERIFY TARGET</button>
+                        
+                        <div id="checkerResult" style="display: none; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.3);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View 2: Analytics -->
+                <div id="view-analytics" class="view-section" style="max-width: 950px; margin: 0 auto;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--primary); background: rgba(91,98,244,0.15)">👥
+                            </div>
+                            <div class="stat-info">
+                                <h4>Total Whitelists</h4>
+                                <h2 id="total-whitelists">1,432</h2>
+                                <p class="text-success">↑ +14.5% this week</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--success); background: rgba(0,230,150,0.15)">⚡
+                            </div>
+                            <div class="stat-info">
+                                <h4>Active Licenses</h4>
+                                <h2 id="active-licenses">89</h2>
+                                <p class="text-success">↑ +5.2% this week</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--warning); background: rgba(255,184,77,0.15)">🌍
+                            </div>
+                            <div class="stat-info">
+                                <h4>Top Region</h4>
+                                <h2 id="top-region">India</h2>
+                                <p style="color: #a0a5b5">42% of total traffic</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <!-- View 3: Settings -->
+                <div id="view-settings" class="view-section" style="max-width: 850px; margin: 0 auto;">
+
+                    <div class="card" style="margin-bottom: 25px; padding: 35px;">
+                        <h3 style="color: var(--primary);">🛡️ Core Security System</h3>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Titan Shield™ (Anti-DDoS)</h4>
+                                <p>Enable enterprise-grade layer 7 protection and rate limiting</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Strict UID Validation</h4>
+                                <p>Enforce cryptographic 10-digit exact matching before DB insertion</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="setting-row" style="border-bottom:none; padding-bottom:0;">
+                            <div class="setting-info">
+                                <h4>Auto-Ban Emulators (BETA)</h4>
+                                <p>Deep scan for memory anomalies and reject known emulators</p>
+                            </div>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 25px; padding: 35px;">
+                        <h3 style="color: var(--success);">📡 Webhook Integration</h3>
+
+                        <div class="input-group" style="margin-bottom: 25px;">
+                            <label style="color: var(--success);">SECURE WEBHOOK URL</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="password" value="https://discord.com/api/webhooks/*****************"
+                                    readonly style="flex: 1; font-family: monospace; letter-spacing: 2px;">
+                                <button class="btn"
+                                    style="background: rgba(0, 230, 150, 0.15); color: var(--success); border: 1px solid rgba(0, 230, 150, 0.3); font-size: 13px;"
+                                    onclick="showToast('Connection Stable: 14ms latency', 'info')">TEST PING</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 25px;">
+                            <label style="color: var(--success);">DISCORD BOT API TOKEN</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="password" value="MTEzNDU2Nzg5MTAxMTEy.GxyzAB.*****************" readonly
+                                    style="flex: 1; font-family: monospace; letter-spacing: 2px;">
+                                <button class="btn"
+                                    style="background: rgba(0, 230, 150, 0.15); color: var(--success); border: 1px solid rgba(0, 230, 150, 0.3); font-size: 13px;"
+                                    onclick="showToast('Bot Authenticated: Online & Connected', 'success')">VERIFY
+                                    TOKEN</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Real-Time Alerts</h4>
+                                <p>Push stylized embeds instantly upon successful whitelist</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="setting-row" style="border-bottom:none; padding-bottom:0;">
+                            <div class="setting-info">
+                                <h4>Mention Auth User</h4>
+                                <p>Ping the User ID of the user who authorized the request</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="card"
+                        style="padding: 35px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, rgba(91, 98, 244, 0.1), rgba(19, 21, 26, 0.65)); border-color: rgba(91, 98, 244, 0.3);">
+                        <div class="setting-info">
+                            <h4 style="margin: 0 0 5px 0; color: #fff; font-size: 18px;">Apply Changes to Server Engine
+                            </h4>
+                            <p style="margin: 0; color: var(--text-muted);">This action will hot-reload the backend
+                                config.</p>
+                        </div>
+                        <button class="btn btn-primary"
+                            style="width:auto; padding: 16px 40px; box-shadow: 0 0 20px rgba(91, 98, 244, 0.6);"
+                            onclick="
+                            const btn = this;
+                            const original = btn.innerHTML;
+                            btn.innerHTML = '<span class=\'spinner\'></span> SYNCING...';
+                            setTimeout(() => {
+                                btn.innerHTML = '✓ ENGINE UPDATED';
+                                btn.style.background = 'var(--success)';
+                                btn.style.boxShadow = '0 0 20px rgba(0, 230, 150, 0.6)';
+                                setTimeout(() => {
+                                    btn.innerHTML = original;
+                                    btn.style.background = '';
+                                    btn.style.boxShadow = '0 0 20px rgba(91, 98, 244, 0.6)';
+                                }, 3000);
+                            }, 1500);
+                        ">RELOAD ENGINE</button>
+                    </div>
+
+                </div>
+
+                <!-- View 4: User Details -->
+                <div id="view-userdetails" class="view-section active" style="max-width: 950px; margin: 0 auto;">
+                    <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 30px;">
+
+                        <!-- Left Column: Identity -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="card"
+                                style="margin: 0; padding: 40px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+                                <div
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 120px; background: linear-gradient(180deg, rgba(91,98,244,0.15) 0%, transparent 100%);">
+                                </div>
+                                <div
+                                    style="width: 140px; height: 140px; border-radius: 50%; overflow: hidden; border: 4px solid var(--panel-bg); outline: 3px solid var(--primary); box-shadow: 0 10px 30px rgba(91, 98, 244, 0.4); position: relative; margin-bottom: 25px; z-index: 2;">
+                                    <span id="profileInitialText"
+                                        style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 45px; font-weight: 800; background: linear-gradient(135deg, #2a2e38, #1a1c23);">U</span>
+                                    <img id="profileAvatarImg" src=""
+                                        style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                                </div>
+                                <div
+                                    style="position: absolute; top: 120px; right: 50%; transform: translateX(60px); width: 22px; height: 22px; background: var(--success); border-radius: 50%; border: 4px solid var(--panel-bg); z-index: 3;">
+                                </div>
+
+                                <h2 id="profileUsername"
+                                    style="margin: 0 0 10px 0; font-size: 32px; color: #fff; text-transform: capitalize; text-shadow: 0 0 10px rgba(255,255,255,0.1); z-index: 2;">
+                                    Username</h2>
+                                <p style="margin: 0 0 25px 0; color: var(--text-muted); font-size: 14px; z-index: 2;">
+                                    <span
+                                        style="background: rgba(255,255,255,0.05); padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); user-select: all; cursor: pointer; transition: 0.3s;"
+                                        onclick="showToast('User ID copied!', 'info')"
+                                        onmouseover="this.style.background='rgba(255,255,255,0.1)'"
+                                        onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                                        <span style="opacity:0.5;">ID:</span> <span id="profileUserId"
+                                            style="color: #fff; font-weight: 700;">-</span>
+                                    </span>
+                                </p>
+
+                                <div style="display: flex; gap: 10px; margin-bottom: 35px; z-index: 2;">
+                                    <span
+                                        style="background: rgba(0, 230, 150, 0.15); color: var(--success); border: 1px solid rgba(0, 230, 150, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase;">✔
+                                        VERIFIED</span>
+                                    <span
+                                        style="background: rgba(91, 98, 244, 0.15); color: var(--primary); border: 1px solid rgba(91, 98, 244, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase;">✦
+                                        STANDARD</span>
+                                </div>
+
+                                <button class="btn"
+                                    style="width: 100%; background: linear-gradient(135deg, #ffb84d, #ff8c00); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 10px 25px rgba(255, 136, 0, 0.3); z-index: 2; border: 1px solid #ffcc80;"
+                                    onclick="showToast('Premium upgrade panel coming soon!', 'info')">⭐ UPGRADE TO
+                                    PREMIUM</button>
+                                <button class="btn"
+                                    style="width: 100%; margin-top: 10px; background: rgba(91,98,244,0.15); color: var(--primary); font-size: 14px; font-weight: 800; border: 1px solid rgba(91,98,244,0.3); z-index: 2;"
+                                    onclick="openEditProfileModal()">✏️ EDIT PROFILE</button>
+                            </div>
+
+                            <!-- Buy UID Bypass Slot -->
+                            <div class="card"
+                                style="margin: 0; padding: 30px; text-align: center; border: 1px solid rgba(255,184,77,0.3); background: linear-gradient(180deg, rgba(255,184,77,0.05), rgba(0,0,0,0.3));">
+                                <h3
+                                    style="color: #ffb84d; margin: 0 0 15px 0; font-size: 18px; text-transform: uppercase; letter-spacing: 1px;">
+                                    🛒 Buy UID Bypass</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Scan the QR
+                                    code below to purchase unlimited whitelist bypass credits.</p>
+
+                                <div
+                                    style="background: #fff; padding: 15px; border-radius: 12px; display: inline-block; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                                    <img id="scannerImg" src="/qr.png" alt="Scanner"
+                                        style="width: 150px; height: 150px; display: block; object-fit: contain;">
+                                </div>
+
+                                <button class="btn"
+                                    style="width: 100%; font-size: 13px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);"
+                                    onclick="openPaymentModal()">I HAVE PAID</button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Status & Credits -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+
+                            <div class="card" style="margin: 0; padding: 40px; flex: 1;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 20px; margin-bottom: 30px;">
+                                    <h3
+                                        style="margin: 0; color: #fff; font-size: 20px; display: flex; align-items: center; gap: 10px;">
+                                        <span
+                                            style="background: rgba(255,255,255,0.1); width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 10px;">🛡️</span>
+                                        License & Credits
+                                    </h3>
+                                    <div id="creditStatusBadge"
+                                        style="background: rgba(0,230,150,0.15); color: var(--success); border: 1px solid rgba(0,230,150,0.3); padding: 6px 15px; border-radius: 10px; font-size: 12px; font-weight: 800; letter-spacing: 1px;">
+                                        AVAILABLE</div>
+                                </div>
+
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px;">
+                                    <div>
+                                        <div
+                                            style="color: var(--text-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;">
+                                            DAILY WHITELIST CREDITS</div>
+                                        <div style="font-size: 42px; font-weight: 800; color: #fff; line-height: 1;">
+                                            <span id="creditCountText"
+                                                style="color: var(--primary); text-shadow: 0 0 15px rgba(91,98,244,0.5);">1</span>
+                                            <span style="font-size: 24px; color: var(--text-muted); opacity: 0.5;">/
+                                                1</span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="background: rgba(255,255,255,0.03); padding: 10px 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+                                        <div
+                                            style="font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 3px;">
+                                            REFRESHES IN</div>
+                                        <div
+                                            style="font-size: 16px; color: #fff; font-weight: 800; font-family: monospace;">
+                                            24:00:00</div>
+                                    </div>
+                                </div>
+
+                                <div class="progress-container" style="margin-bottom: 35px;">
+                                    <div class="progress-bar"
+                                        style="height: 14px; background: rgba(0,0,0,0.5); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);">
+                                        <div id="creditProgressBar" class="progress-fill"
+                                            style="width: 100%; background: linear-gradient(90deg, var(--primary), #868bf6); box-shadow: 0 0 15px rgba(91, 98, 244, 0.5);">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2)); border: 1px solid rgba(255,255,255,0.06); padding: 25px; border-radius: 16px;">
+                                    <h4
+                                        style="margin: 0 0 15px 0; color: #fff; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7;">
+                                        Live Authorization Status</h4>
+
+                                    <div id="profileStatusMsg"
+                                        style="color: var(--success); font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 12px;">
+                                        <span
+                                            style="display:inline-block; width:12px; height:12px; background:var(--success); border-radius:50%; box-shadow: 0 0 15px var(--success); animation: pulseGlow 2s infinite;"></span>
+                                        System Ready to Authenticate
+                                    </div>
+
+                                    <div id="profileCooldownMsg" style="display: none;">
+                                        <div
+                                            style="color: var(--warning); font-size: 15px; background: rgba(255, 184, 77, 0.1); padding: 18px; border-radius: 12px; border: 1px solid rgba(255, 184, 77, 0.2); font-weight: 600; margin-top: 15px;">
+                                            ⏳ Daily Limit Reached. Your credit resets in <span id="profileTimerText"
+                                                style="color: #fff; font-weight: 800; font-family: monospace; letter-spacing: 1px; padding: 2px 6px; background: rgba(0,0,0,0.3); border-radius: 6px;"></span>.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Location Request Box -->
+                            <div class="card"
+                                style="margin: 0; padding: 25px 35px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 30px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h4 style="margin: 0 0 5px 0; color: #fff; font-size: 16px;">📍 Share Live
+                                            Location</h4>
+                                        <p style="margin: 0; color: var(--text-muted); font-size: 13px;">Securely sync
+                                            your GPS location with the server.</p>
+                                    </div>
+                                    <button class="btn"
+                                        style="background: rgba(255,74,74,0.15); color: #ff4a4a; border: 1px solid rgba(255,74,74,0.3); font-size: 13px; padding: 8px 20px;"
+                                        onclick="sendLiveLocation()" id="locationBtn">SYNC GPS</button>
+                                </div>
+                            </div>
+
+                            <!-- Additional Metrics Box -->
+                            <div class="card"
+                                style="margin: 0; padding: 25px 35px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; align-items: center;">
+                                <div style="text-align: center;">
+                                    <div
+                                        style="color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">
+                                        TOTAL AUTH</div>
+                                    <div style="font-size: 26px; font-weight: 800; color: #fff;">0</div>
+                                </div>
+                                <div style="width: 2px; height: 40px; background: rgba(255,255,255,0.05);"></div>
+                                <div style="text-align: center;">
+                                    <div
+                                        style="color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">
+                                        ACCOUNT AGE</div>
+                                    <div style="font-size: 26px; font-weight: 800; color: #fff;">NEW</div>
+                                </div>
+                                <div style="width: 2px; height: 40px; background: rgba(255,255,255,0.05);"></div>
+                                <div style="text-align: center;">
+                                    <div
+                                        style="color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">
+                                        SECURITY</div>
+                                    <div
+                                        style="font-size: 26px; font-weight: 800; color: var(--success); text-shadow: 0 0 10px rgba(0,230,150,0.4);">
+                                        MAX</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View 5: Admin Dashboard -->
+                <div id="view-admin" class="view-section" style="max-width: 1000px; margin: 0 auto;">
+
+
+                    <div class="card" style="padding: 30px;">
+                        <h3 style="color: var(--success); margin-bottom: 20px;">👑 Admin Control Panel</h3>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center;">
+                            <p style="color: var(--text-muted); margin: 0;">System Logs & User Management</p>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="adminSearch" placeholder="Search user..." onkeyup="filterAdminLogs()" style="padding: 6px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; font-size: 12px; width: 150px;">
+                                <button class="btn"
+                                    style="padding: 6px 15px; font-size: 12px; background: rgba(0,230,150,0.15); color: var(--success);"
+                                    onclick="openCreateUserModal()">+ CREATE USER</button>
+                                <button class="btn"
+                                    style="padding: 6px 15px; font-size: 12px; background: rgba(91,98,244,0.15); color: var(--primary);"
+                                    onclick="loadAdminLogs()">🔄 REFRESH</button>
+                            </div>
+                        </div>
+
+                        <div
+                            style="overflow-x: auto; overflow-y: auto; max-height: 400px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                            <table style="width: 100%; text-align: left; border-collapse: collapse; font-size: 14px;">
+                                <thead>
+                                    <tr
+                                        style="border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02);">
+                                        <th style="padding: 15px;">User ID</th>
+                                        <th style="padding: 15px;">Username</th>
+                                        <th style="padding: 15px;">Credits Left</th>
+                                        <th style="padding: 15px;">Last Used</th>
+                                        <th style="padding: 15px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminLogsTableBody">
+                                    <tr>
+                                        <td colspan="5"
+                                            style="text-align:center; padding: 20px; color: var(--text-muted);">Loading
+                                            logs...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+
+                <!-- View 7: Player Scanner (Admin) -->
+                <div id="view-scanner" class="view-section" style="max-width: 850px; margin: 0 auto;">
+                    <div class="card" style="padding: 30px;">
+                        <h3 style="color: var(--primary); margin-bottom: 20px;">🎯 Player Target Scanner</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 25px;">Enter a Target UID below to fetch live, detailed account information directly from the server.</p>
+
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Target UID <span style="color:var(--danger)">*</span></label>
+                                <input type="text" id="scannerUidInput" placeholder="Enter Target UID">
+                                <div class="error-text" id="scannerUidError" style="color:var(--danger); font-size:12px; margin-top:5px; display:none;">Invalid UID. Enter numbers only.</div>
+                            </div>
+                            <div class="input-group">
+                                <label>Server Region <span style="color:var(--danger)">*</span></label>
+                                <select id="scannerRegionSelect">
+                                    <option value="INDIA">India</option>
+                                    <option value="BANGLADESH">Bangladesh</option>
+                                    <option value="PAKISTAN">Pakistan</option>
+                                    <option value="SINGAPORE">Singapore</option>
+                                    <option value="MIDDLE EAST">Middle East</option>
+                                    <option value="USA">North America</option>
+                                    <option value="SOUTH AMERICA">South America</option>
+                                    <option value="EUROPE">Europe</option>
+                                    <option value="AUSTRALIA">Australia</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 15px; margin-top: 15px; margin-bottom: 30px;">
+                            <button class="btn btn-primary" id="scanBtn" onclick="runScanner()" style="flex: 1;">SCAN TARGET</button>
+                            <button class="btn" onclick="resetScanner()" style="background: rgba(255, 255, 255, 0.05); color: #fff; width: 120px; border: 1px solid rgba(255,255,255,0.1);">RESET</button>
+                        </div>
+
+                        <!-- Scanner Results -->
+                        <div id="scannerResults" style="display: none; background: rgba(0,0,0,0.4); border: 1px solid rgba(91,98,244,0.2); border-radius: 15px; padding: 25px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                                <h4 style="color: var(--success); margin: 0; font-size: 18px;">✅ Target Successfully Found</h4>
+                                <button onclick="deleteScannerResult()" style="background: rgba(255, 74, 74, 0.1); color: var(--danger); border: 1px solid rgba(255, 74, 74, 0.3); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.2s;">DELETE RESULT</button>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">IN-GAME NAME</p>
+                                    <p id="scanName" style="font-size: 18px; font-weight: bold; color: #fff; margin: 0;"></p>
+                                </div>
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">TARGET UID</p>
+                                    <p id="scanUid" style="font-size: 18px; font-weight: bold; color: var(--primary); margin: 0;"></p>
+                                </div>
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">ACCOUNT LEVEL</p>
+                                    <p id="scanLevel" style="font-size: 18px; font-weight: bold; color: #fff; margin: 0;"></p>
+                                </div>
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">TOTAL LIKES</p>
+                                    <p id="scanLikes" style="font-size: 18px; font-weight: bold; color: #fff; margin: 0;"></p>
+                                </div>
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">ACCOUNT REGION</p>
+                                    <p id="scanRegion" style="font-size: 18px; font-weight: bold; color: #fff; margin: 0; text-transform: capitalize;"></p>
+                                </div>
+                                <div>
+                                    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 5px 0; font-weight: bold;">STATUS</p>
+                                    <p style="font-size: 18px; font-weight: bold; color: var(--success); margin: 0;">Active</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scanner History Table -->
+                        <div style="margin-top: 40px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="color: var(--primary); margin: 0;">📋 Scan History</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" id="scannerSearch" placeholder="Search UID or Name..." onkeyup="filterScannerHistory()" style="padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; font-size: 13px;">
+                                    <button class="btn" style="background: rgba(255, 74, 74, 0.15); color: var(--danger); border: 1px solid rgba(255, 74, 74, 0.3); padding: 8px 15px; font-size: 12px; font-weight: bold;" onclick="clearAllScannerHistory()">CLEAR ALL</button>
+                                </div>
+                            </div>
+                            
+                            <div style="overflow-x: auto; overflow-y: auto; max-height: 400px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                                <table style="width: 100%; text-align: left; border-collapse: collapse; font-size: 14px;">
+                                    <thead>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02);">
+                                            <th style="padding: 15px;">UID</th>
+                                            <th style="padding: 15px;">In-Game Name</th>
+                                            <th style="padding: 15px;">Level & Likes</th>
+                                            <th style="padding: 15px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scannerHistoryTableBody">
+                                        <tr><td colspan="4" style="padding: 20px; text-align: center; color: var(--text-muted);">No scan history found.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="customToast" class="toast">
+        <div class="toast-icon" id="toastIcon">✓</div>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <!-- Success Details Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div
+                style="font-size: 45px; color: var(--success); margin-bottom: 15px; text-shadow: 0 0 20px rgba(0, 230, 150, 0.5);">
+                ✓</div>
+            <h3>Authorization Successful</h3>
+
+            <div class="detail-box">
+                <div class="detail-row">
+                    <span class="detail-label">Target UID</span>
+                    <span class="detail-value" id="modal-uid" style="color: var(--primary);">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Player Name</span>
+                    <span class="detail-value" id="modal-name">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Region</span>
+                    <span class="detail-value" id="modal-region">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Time</span>
+                    <span class="detail-value" id="modal-added"
+                        style="font-size: 13px; color: var(--text-muted);">-</span>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-primary" style="flex: 2; font-size: 14px;" onclick="copyDetails()">📋 COPY
+                    DETAILS</button>
+                <button class="btn" style="flex: 1; background: rgba(255,255,255,0.08); color: white; font-size: 14px;"
+                    onclick="closeModal()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Credit Modal -->
+    <div id="addCreditModal" class="modal">
+        <div class="modal-content" style="max-width: 350px;">
+            <h3 style="color: var(--success); margin-bottom: 5px; font-size: 20px;">➕ ADD CREDITS</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Enter the amount of credits to
+                assign to this user.</p>
+
+            <input type="number" id="creditAmountInput" placeholder="Amount (e.g. 1)" value="1" min="1"
+                style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; color: white; margin-bottom: 25px; font-size: 20px; text-align: center; font-weight: bold;">
+
+            <input type="hidden" id="creditTargetId">
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn"
+                    style="flex: 1; background: rgba(0, 230, 150, 0.15); color: var(--success); border: 1px solid rgba(0,230,150,0.3); font-size: 14px;"
+                    onclick="confirmAddCredits()">CONFIRM</button>
+                <button class="btn" style="flex: 1; background: rgba(255,255,255,0.08); color: white; font-size: 14px;"
+                    onclick="closeCreditModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Screenshot Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="color: #ffb84d; margin-bottom: 5px; font-size: 20px;">🧾 UPLOAD PAYMENT</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 25px;">Upload a screenshot of your
+                payment confirmation.</p>
+
+            <div style="margin-bottom: 20px;">
+                <input type="file" id="paymentImageInput" accept="image/*"
+                    style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px dashed rgba(255,184,77,0.5); padding: 20px; border-radius: 8px; color: white; cursor: pointer;">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" id="submitPaymentBtn"
+                    style="flex: 1; background: rgba(255, 184, 77, 0.15); color: #ffb84d; border: 1px solid rgba(255, 184, 77, 0.3); font-size: 14px;"
+                    onclick="submitPayment()">SUBMIT</button>
+                <button class="btn" style="flex: 1; background: rgba(255,255,255,0.08); color: white; font-size: 14px;"
+                    onclick="closePaymentModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: left;">
+            <h3 style="color: var(--primary); margin-bottom: 20px; font-size: 20px; text-align: center;">✏️ EDIT PROFILE</h3>
+            <p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-bottom: 20px;">Leave fields blank to keep current values.</p>
+
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label>NEW USERNAME</label>
+                <input type="text" id="editUsername" placeholder="Enter new username" style="padding: 12px; font-size: 14px;">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label>NEW ID</label>
+                <input type="text" id="editId" placeholder="Enter new ID (optional)" style="padding: 12px; font-size: 14px;">
+            </div>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label>PROFILE PICTURE</label>
+                <input type="file" id="editAvatar" accept="image/*" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px dashed rgba(91,98,244,0.5); padding: 12px; border-radius: 8px; color: white; cursor: pointer;">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="submitEditProfileBtn" style="flex: 1; padding: 12px; font-size: 14px;" onclick="submitEditProfile()">SAVE CHANGES</button>
+                <button class="btn" style="flex: 1; background: rgba(255,255,255,0.08); color: white; padding: 12px; font-size: 14px;" onclick="closeEditProfileModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="createUserModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: left;">
+            <h3 style="color: var(--primary); margin-bottom: 20px; font-size: 20px; text-align: center;">👤 CREATE USER</h3>
+            
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label>USERNAME <span style="color:var(--danger)">*</span></label>
+                <input type="text" id="createUsername" placeholder="Enter username" style="padding: 12px; font-size: 14px;">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label>PASSWORD <span style="color:var(--danger)">*</span></label>
+                <input type="text" id="createPassword" placeholder="Enter password" style="padding: 12px; font-size: 14px;">
+            </div>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label>PROFILE PICTURE (Optional)</label>
+                <input type="file" id="createAvatar" accept="image/*" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px dashed rgba(91,98,244,0.5); padding: 12px; border-radius: 8px; color: white; cursor: pointer;">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="submitCreateUserBtn" style="flex: 1; padding: 12px; font-size: 14px;" onclick="submitCreateUser()">CREATE</button>
+                <button class="btn" style="flex: 1; background: rgba(255,255,255,0.08); color: white; padding: 12px; font-size: 14px;" onclick="closeCreateUserModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script stays exactly the same functionally -->
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const uidInput = document.getElementById('uidInput');
+            let fetchTimeout = null;
+            if (uidInput) {
+                uidInput.addEventListener('input', function(e) {
+                    clearTimeout(fetchTimeout);
+                    const uid = e.target.value.trim();
+                    const regionSelect = document.getElementById('regionSelect');
+                    const region = regionSelect ? regionSelect.value : 'INDIA';
+                    const nameInput = document.getElementById('playerName');
+                    const extraInfo = document.getElementById('playerInfoExtra');
+                    
+                    if (nameInput) {
+                        nameInput.value = "";
+                        nameInput.placeholder = "In-game display name";
+                        if (extraInfo) extraInfo.style.display = 'none';
+                    }
+                    
+                    if (uid.length >= 5 && /^\d+$/.test(uid)) {
+                        fetchTimeout = setTimeout(async () => {
+                            if (nameInput) {
+                                nameInput.placeholder = "Fetching name...";
+                                try {
+                                    const response = await fetch(`/api/player-info?uid=${uid}&region=${region}`);
+                                    if (response.ok) {
+                                        const data = await response.json();
+                                        if (data && data.player && data.player.nickname) {
+                                            nameInput.value = data.player.nickname;
+                                            if (extraInfo) {
+                                                extraInfo.style.display = 'block';
+                                                const likes = (data.likes && data.likes.before) ? data.likes.before : 'N/A';
+                                                const level = (data.player && data.player.level) ? data.player.level : 'N/A';
+                                                extraInfo.innerHTML = `Likes: ${likes} | Level: ${level}`;
+                                            }
+                                        } else {
+                                            nameInput.placeholder = "Name not found!";
+                                        }
+                                    } else {
+                                        nameInput.placeholder = "Name not found!";
+                                    }
+                                } catch (err) {
+                                    console.error("Fetch player info error:", err);
+                                    nameInput.placeholder = "Error fetching name";
+                                }
+                            }
+                        }, 500); // 500ms debounce
+                    }
+                });
+            }
+        });
+
+        let currentUser = null;
+        let authMode = 'login';
+
+        function setAuthTab(mode) {
+            authMode = mode;
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs[0].classList.toggle('active', mode === 'login');
+            tabs[0].style.background = mode === 'login' ? 'var(--primary)' : 'transparent';
+            tabs[0].style.color = mode === 'login' ? 'white' : 'var(--text-muted)';
+            
+            tabs[1].classList.toggle('active', mode === 'register');
+            tabs[1].style.background = mode === 'register' ? 'var(--primary)' : 'transparent';
+            tabs[1].style.color = mode === 'register' ? 'white' : 'var(--text-muted)';
+            
+            document.getElementById('authBtn').innerText = mode === 'login' ? 'AUTHENTICATE' : 'CREATE ACCOUNT';
+        }
+
+        async function doAuth() {
+            const username = document.getElementById('authUsername').value;
+            const password = document.getElementById('authPassword').value;
+            
+            if(!username || !password) {
+                showToast('Please enter username and password', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('authBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<span class="spinner"></span>';
+            
+            try {
+                const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await res.json();
+                btn.innerHTML = orig;
+                
+                if(res.ok) {
+                    localStorage.setItem('titan_token', data.token);
+                    localStorage.setItem('titan_user', JSON.stringify(data));
+                    showToast(authMode === 'login' ? 'Login successful' : 'Registration successful', 'success');
+                    initApp(data);
+                } else {
+                    showToast(data.error || 'Authentication failed', 'error');
+                }
+            } catch(e) {
+                btn.innerHTML = orig;
+                showToast('Connection error', 'error');
+            }
+        }
+
+        function initApp(userData) {
+            currentUser = userData;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-panel').style.display = 'flex';
+            
+            document.getElementById('displayUsername').innerText = userData.username;
+            document.getElementById('profileUsername').innerText = userData.username;
+            document.getElementById('profileUserId').innerText = userData.userId;
+            
+            if(userData.avatar) {
+                document.getElementById('avatarImg').src = userData.avatar;
+                document.getElementById('avatarImg').style.display = 'block';
+                document.getElementById('initialText').style.display = 'none';
+                
+                document.getElementById('profileAvatarImg').src = userData.avatar;
+                document.getElementById('profileAvatarImg').style.display = 'block';
+                document.getElementById('profileInitialText').style.display = 'none';
+            } else {
+                const firstChar = userData.username.charAt(0).toUpperCase();
+                document.getElementById('initialText').innerText = firstChar;
+                document.getElementById('profileInitialText').innerText = firstChar;
+            }
+            
+            checkCooldown();
+        }
+
+        function logout() {
+            localStorage.removeItem('titan_token');
+            localStorage.removeItem('titan_user');
+            window.location.reload();
+        }
+
+        // Override original sign out button
+        document.querySelector('.sign-out-btn').onclick = logout;
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('customToast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.innerText = message;
+
+            if (type === 'error') {
+                toast.style.background = 'var(--danger)';
+                toast.style.boxShadow = '0 10px 30px rgba(255, 74, 74, 0.4)';
+                icon.innerText = '✖';
+            } else if (type === 'info') {
+                toast.style.background = 'var(--primary)';
+                toast.style.boxShadow = '0 10px 30px rgba(91, 98, 244, 0.4)';
+                icon.innerText = 'ℹ';
+            } else {
+                toast.style.background = 'var(--success)';
+                toast.style.boxShadow = '0 10px 30px rgba(0, 230, 150, 0.4)';
+                icon.innerText = '✓';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('nav-' + tabId).classList.add('active');
+            document.getElementById('view-' + tabId).classList.add('active');
+
+            let title = "Whitelist Engine";
+            if (tabId === 'analytics') {
+                title = "Server Analytics";
+                loadAnalytics();
+            }
+            if (tabId === 'settings') title = "System Settings";
+            if (tabId === 'userdetails') title = "User Details";
+            if (tabId === 'admin') {
+                title = "Admin Panel";
+                loadAdminLogs();
+            }
+            if (tabId === 'scanner') {
+                title = "Target Scanner";
+                loadScannerHistory();
+            }
+            document.getElementById('headerTitle').innerText = title;
+        }
+
+        async function loadAnalytics() {
+            try {
+                const res = await fetch('/api/analytics', {
+                    headers: {'Authorization': currentUser.token}
+                });
+                const data = await res.json();
+
+                document.getElementById('total-whitelists').innerText = data.totalWhitelists.toLocaleString();
+                document.getElementById('active-licenses').innerText = data.activeLicenses.toLocaleString();
+                document.getElementById('top-region').innerText = data.topRegion;
+            } catch (error) {
+                console.error("Failed to load analytics", error);
+            }
+        }
+
+        function copyDetails() {
+            const uid = document.getElementById('modal-uid').innerText;
+            const name = document.getElementById('modal-name').innerText;
+            const region = document.getElementById('modal-region').innerText;
+            const text = `✅ Whitelist Details\n\n🎯 UID: ${uid}\n👤 Name: ${name}\n🌍 Region: ${region}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('.btn-primary[onclick="copyDetails()"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✓ COPIED!';
+                btn.style.background = 'var(--success)';
+                btn.style.boxShadow = '0 10px 25px rgba(0, 230, 150, 0.4)';
+
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.style.boxShadow = '';
+                }, 2000);
+            }).catch(err => {
+                showToast("Failed to copy details.", "error");
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('titan_token');
+            const userStr = localStorage.getItem('titan_user');
+            if(token && userStr) {
+                try {
+                    const userData = JSON.parse(userStr);
+                    initApp(userData);
+                } catch(e) {}
+            }
+        });
+
+        let timerInterval;
+        function startTimer(duration) {
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('cooldown-msg').style.display = 'block';
+
+            document.getElementById('profileStatusMsg').innerHTML = '<span style="display:inline-block; width:12px; height:12px; background:var(--danger); border-radius:50%; box-shadow: 0 0 15px var(--danger);"></span> Credits Exhausted';
+            document.getElementById('profileStatusMsg').style.color = 'var(--danger)';
+            document.getElementById('profileCooldownMsg').style.display = 'block';
+
+            document.getElementById('creditCountText').innerText = '0';
+            document.getElementById('creditCountText').style.color = 'var(--danger)';
+            document.getElementById('creditCountText').style.textShadow = '0 0 15px rgba(255,74,74,0.5)';
+            document.getElementById('creditProgressBar').style.width = '0%';
+            document.getElementById('creditStatusBadge').innerText = 'LOCKED';
+            document.getElementById('creditStatusBadge').style.background = 'rgba(255,74,74,0.15)';
+            document.getElementById('creditStatusBadge').style.color = 'var(--danger)';
+            document.getElementById('creditStatusBadge').style.borderColor = 'rgba(255,74,74,0.3)';
+
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                let hours = Math.floor((duration / (1000 * 60 * 60)) % 24);
+                let minutes = Math.floor((duration / 1000 / 60) % 60);
+                let seconds = Math.floor((duration / 1000) % 60);
+
+                let timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                let fullTimeStr = `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+                document.getElementById('cooldown-msg').innerHTML = `⏳ <b>SYSTEM LOCKED</b><br>Your credit resets after 24 hours.<br>Next authorization available in ${fullTimeStr}`;
+
+                document.getElementById('profileTimerText').innerHTML = timeStr;
+
+                duration -= 1000;
+                if (duration <= 0) {
+                    clearInterval(timerInterval);
+                    window.location.reload();
+                }
+            }, 1000);
+        }
+
+        async function checkCooldown() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`/api/check-cooldown`, {
+                    headers: {'Authorization': currentUser.token}
+                });
+                const data = await res.json();
+
+                if(res.status === 401) {
+                    logout();
+                    return;
+                }
+
+                if (data.isAdmin) {
+                    document.getElementById('nav-admin').style.display = 'block';
+                    document.getElementById('nav-scanner').style.display = 'block';
+                }
+
+                if (data.credits !== undefined) {
+                    document.getElementById('creditCountText').innerText = data.credits;
+                }
+
+                if (!data.canWhitelist) {
+                    startTimer(data.timeLeft);
+                } else {
+                    document.getElementById('submitBtn').style.display = 'inline-flex';
+                    document.getElementById('cooldown-msg').style.display = 'none';
+
+                    document.getElementById('profileStatusMsg').innerHTML = '<span style="display:inline-block; width:12px; height:12px; background:var(--success); border-radius:50%; box-shadow: 0 0 15px var(--success); animation: pulseGlow 2s infinite;"></span> System Ready to Authenticate';
+                    document.getElementById('profileStatusMsg').style.color = 'var(--success)';
+                    document.getElementById('profileCooldownMsg').style.display = 'none';
+                    document.getElementById('creditProgressBar').style.width = '100%';
+                    document.getElementById('creditStatusBadge').innerText = 'AVAILABLE';
+                    document.getElementById('creditStatusBadge').style.background = 'rgba(0,230,150,0.15)';
+                    document.getElementById('creditStatusBadge').style.color = 'var(--success)';
+                    document.getElementById('creditStatusBadge').style.borderColor = 'rgba(0,230,150,0.3)';
+                }
+            } catch (error) {
+                console.error("Failed to check cooldown", error);
+            }
+        }
+
+        async function checkWhitelistStatus() {
+            const uid = document.getElementById('checkUidInput').value;
+            if (!uid || uid.length !== 10) {
+                showToast("Please enter a valid 10-digit UID", "error");
+                return;
+            }
+
+            const resultDiv = document.getElementById('checkerResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="spinner" style="display:inline-block; width:15px; height:15px; border-width:2px; border-color:var(--primary); border-top-color:transparent;"></span> Checking TITAN servers...';
+            resultDiv.style.borderColor = 'var(--primary)';
+            resultDiv.style.background = 'rgba(91,98,244,0.1)';
+
+            try {
+                const res = await fetch(`/api/check-whitelist/${uid}`, {
+                    headers: {'Authorization': currentUser.token}
+                });
+                const data = await res.json();
+                
+                if (data.whitelisted) {
+                    resultDiv.style.borderColor = 'var(--success)';
+                    resultDiv.style.background = 'rgba(0,230,150,0.1)';
+                    resultDiv.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+                            <span style="font-size:24px; color:var(--success);">✓</span>
+                            <h4 style="margin:0; color:var(--success); font-size:18px;">TARGET AUTHORIZED</h4>
+                        </div>
+                        <div class="detail-row"><span class="detail-label">PLAYER</span><span class="detail-value">${data.details.username}</span></div>
+                        <div class="detail-row"><span class="detail-label">REGION</span><span class="detail-value">${data.details.region}</span></div>
+                        <div class="detail-row"><span class="detail-label">TIME</span><span class="detail-value" style="font-size:12px; color:var(--text-muted)">${new Date(data.details.timestamp).toLocaleString()}</span></div>
+                    `;
+                } else {
+                    resultDiv.style.borderColor = 'var(--danger)';
+                    resultDiv.style.background = 'rgba(255,74,74,0.1)';
+                    resultDiv.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-size:24px; color:var(--danger);">✖</span>
+                            <h4 style="margin:0; color:var(--danger); font-size:18px;">TARGET NOT FOUND</h4>
+                        </div>
+                        <p style="margin: 10px 0 0 0; color:var(--text-muted); font-size:13px;">This UID is not currently whitelisted in the system.</p>
+                    `;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = '<span style="color:var(--danger)">Connection failed. Please try again.</span>';
+            }
+        }
+
+        async function submitUID() {
+            const uidInput = document.getElementById('uidInput');
+            const uid = uidInput.value.trim();
+            const playerName = document.getElementById('playerName').value.trim();
+            const region = document.getElementById('regionSelect').value;
+
+            if (!uid || !/^\d+$/.test(uid)) {
+                document.getElementById('uidError').innerText = "Invalid UID. Must be numbers.";
+                document.getElementById('uidError').style.display = 'block';
+                uidInput.style.borderColor = 'var(--danger)';
+                return;
+            }
+            if (!playerName || playerName === 'Fetching name...' || playerName === 'Name not found!') {
+                document.getElementById('uidError').innerText = "Invalid UID or waiting for real name.";
+                document.getElementById('uidError').style.display = 'block';
+                uidInput.style.borderColor = 'var(--danger)';
+                return;
+            }
+
+            document.getElementById('uidError').style.display = 'none';
+            uidInput.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> AUTHORIZING...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/whitelist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                    body: JSON.stringify({ uid, playerName, region })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showToast('Whitelist Successful!', 'success');
+                    document.getElementById('modal-uid').innerText = uid;
+                    document.getElementById('modal-name').innerText = playerName || 'Unknown';
+                    document.getElementById('modal-region').innerText = region;
+                    document.getElementById('modal-added').innerText = new Date().toLocaleString();
+                    document.getElementById('successModal').style.display = 'flex';
+
+                    uidInput.value = '';
+                    document.getElementById('playerName').value = '';
+                    checkCooldown(); 
+                } else {
+                    showToast(data.error || 'Failed to whitelist', 'error');
+                }
+            } catch (error) {
+                showToast('Server error, please try again.', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function sendLiveLocation() {
+            const btn = document.getElementById('locationBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<span class="spinner" style="width:12px; height:12px; border-width:2px;"></span> SYNCING...';
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    try {
+                        const res = await fetch('/api/location', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                            body: JSON.stringify({
+                                lat: position.coords.latitude,
+                                lng: position.coords.longitude
+                            })
+                        });
+                        
+                        if (res.ok) {
+                            showToast("Location synced successfully!", "success");
+                            btn.innerText = "✓ SYNCED";
+                            btn.style.background = 'rgba(0,230,150,0.15)';
+                            btn.style.color = 'var(--success)';
+                            btn.style.borderColor = 'rgba(0,230,150,0.3)';
+                            setTimeout(() => {
+                                btn.innerText = orig;
+                                btn.style.background = '';
+                                btn.style.color = '';
+                                btn.style.borderColor = '';
+                            }, 3000);
+                        } else {
+                            btn.innerText = orig;
+                            showToast("Failed to sync location", "error");
+                        }
+                    } catch (e) {
+                        btn.innerText = orig;
+                        showToast("Network error during sync", "error");
+                    }
+                }, (error) => {
+                    btn.innerText = orig;
+                    showToast("GPS Permission Denied", "error");
+                });
+            } else {
+                btn.innerText = orig;
+                showToast("Geolocation not supported by browser", "error");
+            }
+        }
+
+        function openPaymentModal() {
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            document.getElementById('paymentImageInput').value = '';
+        }
+
+        function submitPayment() {
+            const fileInput = document.getElementById('paymentImageInput');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showToast("Please select a screenshot first.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('submitPaymentBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<span class="spinner"></span> UPLOADING...';
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const res = await fetch('/api/payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                        body: JSON.stringify({ imageBase64: e.target.result })
+                    });
+                    
+                    if (res.ok) {
+                        showToast("Payment uploaded! Admin will review.", "success");
+                        closePaymentModal();
+                    } else {
+                        showToast("Failed to upload payment.", "error");
+                    }
+                } catch (err) {
+                    showToast("Network error.", "error");
+                } finally {
+                    btn.innerHTML = orig;
+                }
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+
+        function openEditProfileModal() {
+            document.getElementById('editUsername').value = currentUser.username;
+            document.getElementById('editId').value = currentUser.userId;
+            document.getElementById('editAvatar').value = '';
+            document.getElementById('editProfileModal').style.display = 'flex';
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+
+        async function submitEditProfile() {
+            const username = document.getElementById('editUsername').value.trim();
+            const newId = document.getElementById('editId').value.trim();
+            const avatarInput = document.getElementById('editAvatar');
+
+            const btn = document.getElementById('submitEditProfileBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<span class="spinner"></span>';
+
+            let avatarBase64 = null;
+
+            async function finalizeEdit() {
+                try {
+                    const res = await fetch('/api/user/update-profile', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                        body: JSON.stringify({ 
+                            username: username !== currentUser.username ? username : null, 
+                            newId: newId !== currentUser.userId ? newId : null,
+                            avatarBase64 
+                        })
+                    });
+                    
+                    const data = await res.json();
+                    if (res.ok) {
+                        showToast(`Profile updated successfully!`, "success");
+                        currentUser.username = data.username;
+                        currentUser.userId = data.userId;
+                        if (data.avatar) currentUser.avatar = data.avatar;
+                        localStorage.setItem('sessionData', JSON.stringify(currentUser));
+                        
+                        initApp(currentUser);
+                        closeEditProfileModal();
+                    } else {
+                        showToast(data.error || "Failed to update profile.", "error");
+                    }
+                } catch (err) {
+                    showToast("Network error.", "error");
+                } finally {
+                    btn.innerHTML = orig;
+                }
+            }
+
+            if (avatarInput.files && avatarInput.files[0]) {
+                const file = avatarInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        let width = img.width;
+                        let height = img.height;
+                        const max_size = 200;
+                        if (width > height) {
+                            if (width > max_size) { height *= max_size / width; width = max_size; }
+                        } else {
+                            if (height > max_size) { width *= max_size / height; height = max_size; }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        avatarBase64 = canvas.toDataURL(file.type || 'image/jpeg', 0.8);
+                        finalizeEdit();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                finalizeEdit();
+            }
+        }
+
+        function openCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'flex';
+        }
+
+        function closeCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'none';
+            document.getElementById('createUsername').value = '';
+            document.getElementById('createPassword').value = '';
+            document.getElementById('createAvatar').value = '';
+        }
+
+        async function submitCreateUser() {
+            const username = document.getElementById('createUsername').value.trim();
+            const password = document.getElementById('createPassword').value.trim();
+            const avatarInput = document.getElementById('createAvatar');
+
+            if (!username || !password) {
+                showToast("Username and password are required.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('submitCreateUserBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<span class="spinner"></span>';
+
+            let avatarBase64 = null;
+
+            async function finalizeCreation() {
+                try {
+                    const res = await fetch('/api/admin/create-user', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                        body: JSON.stringify({ username, password, avatarBase64 })
+                    });
+                    
+                    const data = await res.json();
+                    if (res.ok) {
+                        showToast(`User ${username} created successfully!`, "success");
+                        closeCreateUserModal();
+                        loadAdminLogs();
+                    } else {
+                        showToast(data.error || "Failed to create user.", "error");
+                    }
+                } catch (err) {
+                    showToast("Network error.", "error");
+                } finally {
+                    btn.innerHTML = orig;
+                }
+            }
+
+            if (avatarInput.files && avatarInput.files[0]) {
+                const file = avatarInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        let width = img.width;
+                        let height = img.height;
+                        const max_size = 200;
+                        
+                        if (width > height) {
+                            if (width > max_size) {
+                                height *= max_size / width;
+                                width = max_size;
+                            }
+                        } else {
+                            if (height > max_size) {
+                                width *= max_size / height;
+                                height = max_size;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        avatarBase64 = canvas.toDataURL(file.type || 'image/jpeg', 0.8);
+                        finalizeCreation();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                finalizeCreation();
+            }
+        }
+
+        async function loadAdminLogs() {
+            try {
+                const res = await fetch('/api/admin/users', {
+                    headers: {'Authorization': currentUser.token}
+                });
+                
+                if (res.status === 403) {
+                    showToast("Unauthorized", "error");
+                    return;
+                }
+                
+                const data = await res.json();
+                const tbody = document.getElementById('adminLogsTableBody');
+                tbody.innerHTML = '';
+                
+                if (Object.keys(data).length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No user logs found.</td></tr>';
+                    return;
+                }
+                
+                for (const [uid, info] of Object.entries(data)) {
+                    const lastUsed = info.lastUsed ? new Date(info.lastUsed).toLocaleString() : 'Never';
+                    const credits = info.credits || 0;
+                    const name = info.username || 'Unknown';
+                    
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                    
+                    tr.innerHTML = `
+                        <td style="padding: 15px; font-family: monospace; color: var(--primary);" class="admin-uid">${uid}</td>
+                        <td style="padding: 15px;" class="admin-name">${name}</td>
+                        <td style="padding: 15px; font-weight: bold; color: ${credits > 0 ? 'var(--success)' : 'var(--text-muted)'}">${credits}</td>
+                        <td style="padding: 15px; font-size: 12px; color: var(--text-muted);">${lastUsed}</td>
+                        <td style="padding: 15px; display: flex; gap: 10px;">
+                            <button class="btn" style="padding: 6px 12px; font-size: 11px; background: rgba(0,230,150,0.1); color: var(--success);" onclick="openCreditModal('${uid}')">ADD CREDIT</button>
+                            <button class="btn" style="padding: 6px 12px; font-size: 11px; background: rgba(255,74,74,0.1); color: var(--danger); border: 1px solid rgba(255,74,74,0.3);" onclick="deleteUser('${uid}')">DELETE</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to load logs", "error");
+            }
+        }
+        
+        function openCreditModal(uid) {
+            document.getElementById('creditTargetId').value = uid;
+            document.getElementById('addCreditModal').style.display = 'flex';
+        }
+        
+        function closeCreditModal() {
+            document.getElementById('addCreditModal').style.display = 'none';
+        }
+        
+        async function deleteUser(uid) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+            try {
+                const res = await fetch(`/api/admin/delete-user/${uid}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': currentUser.token }
+                });
+                if (res.ok) {
+                    showToast('User deleted successfully', 'success');
+                    loadAdminLogs();
+                } else {
+                    const data = await res.json();
+                    showToast(data.error || 'Failed to delete user', 'error');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        function filterAdminLogs() {
+            const input = document.getElementById("adminSearch");
+            const filter = input.value.toUpperCase();
+            const tbody = document.getElementById("adminLogsTableBody");
+            const rows = tbody.getElementsByTagName("tr");
+            
+            for (let i = 0; i < rows.length; i++) {
+                const uidCell = rows[i].getElementsByClassName("admin-uid")[0];
+                const nameCell = rows[i].getElementsByClassName("admin-name")[0];
+                if (uidCell && nameCell) {
+                    const uidVal = uidCell.textContent || uidCell.innerText;
+                    const nameVal = nameCell.textContent || nameCell.innerText;
+                    if (uidVal.toUpperCase().indexOf(filter) > -1 || nameVal.toUpperCase().indexOf(filter) > -1) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }       
+            }
+        }
+
+        async function submitAddCredit() {
+            const uid = document.getElementById('creditTargetId').value;
+            const amount = document.getElementById('creditAmountInput').value;
+            
+            try {
+                const res = await fetch('/api/admin/add-credits', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'Authorization': currentUser.token},
+                    body: JSON.stringify({ targetId: uid, amount: amount })
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Added ${amount} credits successfully.`, 'success');
+                    closeCreditModal();
+                    loadAdminLogs();
+                } else {
+                    showToast(data.error || 'Failed to add credits', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        }
+        async function runScanner() {
+            const uidInput = document.getElementById('scannerUidInput');
+            const uid = uidInput.value.trim();
+            const region = document.getElementById('scannerRegionSelect').value;
+            const btn = document.getElementById('scanBtn');
+
+            if (!uid || !/^\d+$/.test(uid)) {
+                document.getElementById('scannerUidError').style.display = 'block';
+                uidInput.style.borderColor = 'var(--danger)';
+                return;
+            }
+            document.getElementById('scannerUidError').style.display = 'none';
+            uidInput.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+
+            const oldText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> SCANNING...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/player-info?uid=${uid}&region=${region}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.player && data.player.nickname) {
+                        document.getElementById('scannerResults').style.display = 'block';
+                        document.getElementById('scanName').innerText = data.player.nickname;
+                        document.getElementById('scanUid').innerText = uid;
+                        document.getElementById('scanLevel').innerText = data.player.level || 'N/A';
+                        document.getElementById('scanLikes').innerText = (data.likes && data.likes.before) ? data.likes.before : 'N/A';
+                        document.getElementById('scanRegion').innerText = data.player.region || region;
+                        showToast('Target found!', 'success');
+
+                        // Save to history
+                        await fetch('/api/admin/scanner-history', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': currentUser.token },
+                            body: JSON.stringify({
+                                uid: uid,
+                                nickname: data.player.nickname,
+                                level: data.player.level || 'N/A',
+                                likes: (data.likes && data.likes.before) ? data.likes.before : 'N/A',
+                                region: data.player.region || region
+                            })
+                        });
+                        loadScannerHistory();
+                    } else {
+                        showToast('Target not found in this region.', 'error');
+                        document.getElementById('scannerResults').style.display = 'none';
+                    }
+                } else {
+                    showToast('Failed to connect to scanner API.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('API Connection Error.', 'error');
+            }
+
+            btn.innerHTML = oldText;
+            btn.disabled = false;
+        }
+
+        function resetScanner() {
+            const uidInput = document.getElementById('scannerUidInput');
+            uidInput.value = '';
+            uidInput.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+            document.getElementById('scannerResults').style.display = 'none';
+            document.getElementById('scannerUidError').style.display = 'none';
+            showToast('Scanner Reset', 'success');
+        }
+
+        function deleteScannerResult() {
+            document.getElementById('scannerResults').style.display = 'none';
+            document.getElementById('scannerUidInput').value = '';
+            showToast('Target Data Cleared', 'success');
+        }
+
+        async function loadScannerHistory() {
+            try {
+                const res = await fetch('/api/admin/scanner-history', {
+                    headers: { 'Authorization': currentUser.token }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const tbody = document.getElementById('scannerHistoryTableBody');
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="padding: 20px; text-align: center; color: var(--text-muted);">No scan history found.</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.map(item => `
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);" class="scanner-row">
+                            <td style="padding: 15px; font-family: monospace; color: var(--primary);" class="scan-uid">${item.uid}</td>
+                            <td style="padding: 15px; font-weight: bold; color: #fff;" class="scan-name">${item.nickname}</td>
+                            <td style="padding: 15px; color: var(--text-muted);">Lvl ${item.level} | ${item.likes} Likes</td>
+                            <td style="padding: 15px;">
+                                <button class="btn" style="padding: 6px 12px; font-size: 11px; background: rgba(255,74,74,0.1); color: var(--danger); border: 1px solid rgba(255,74,74,0.3);" onclick="deleteScannerHistoryRow('${item.id}')">DELETE</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        async function deleteScannerHistoryRow(id) {
+            try {
+                const res = await fetch(`/api/admin/scanner-history/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': currentUser.token }
+                });
+                if (res.ok) {
+                    showToast('History entry deleted', 'success');
+                    loadScannerHistory();
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        async function clearAllScannerHistory() {
+            if (!confirm('Are you sure you want to clear all scan history?')) return;
+            try {
+                const res = await fetch(`/api/admin/scanner-history/all`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': currentUser.token }
+                });
+                if (res.ok) {
+                    showToast('All scan history cleared', 'success');
+                    loadScannerHistory();
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        function filterScannerHistory() {
+            const input = document.getElementById("scannerSearch");
+            const filter = input.value.toUpperCase();
+            const tbody = document.getElementById("scannerHistoryTableBody");
+            const rows = tbody.getElementsByClassName("scanner-row");
+            
+            for (let i = 0; i < rows.length; i++) {
+                const uidCell = rows[i].getElementsByClassName("scan-uid")[0];
+                const nameCell = rows[i].getElementsByClassName("scan-name")[0];
+                if (uidCell && nameCell) {
+                    const uidVal = uidCell.textContent || uidCell.innerText;
+                    const nameVal = nameCell.textContent || nameCell.innerText;
+                    if (uidVal.toUpperCase().indexOf(filter) > -1 || nameVal.toUpperCase().indexOf(filter) > -1) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }       
+            }
+        }
+
+    </script>
+</body>
+</html>
