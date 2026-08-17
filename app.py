@@ -14,10 +14,12 @@ load_dotenv()
 app = Flask(__name__, static_folder='public', static_url_path='')
 CORS(app)
 
-DB_PATH = 'cooldowns.json'
-HISTORY_PATH = 'history.json'
-USERS_PATH = 'users.json'
-SCANNER_HISTORY_PATH = 'scanner_history.json'
+DATA_DIR = os.environ.get('DATA_DIR', '')
+
+DB_PATH = os.path.join(DATA_DIR, 'cooldowns.json') if DATA_DIR else 'cooldowns.json'
+HISTORY_PATH = os.path.join(DATA_DIR, 'history.json') if DATA_DIR else 'history.json'
+USERS_PATH = os.path.join(DATA_DIR, 'users.json') if DATA_DIR else 'users.json'
+SCANNER_HISTORY_PATH = os.path.join(DATA_DIR, 'scanner_history.json') if DATA_DIR else 'scanner_history.json'
 
 COOLDOWN_TIME = 24 * 60 * 60 * 1000
 ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'anand999')
